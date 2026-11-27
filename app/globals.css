@@ -1,26 +1,198 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #faf4e8;
+  --surface: #f1e7d6;
+  --surface-elevated: #fffdf8;
+  --ink: #221914;
+  --ink-muted: #6e5c50;
+  --border: rgba(34, 25, 20, 0.1);
+  --accent: #c4763c;
+  --accent-soft: rgba(196, 118, 60, 0.14);
+  --honey: #d8a258;
+  --sage: #18513c;
+  --sage-soft: rgba(24, 81, 60, 0.12);
+  --glass: rgba(250, 244, 232, 0.62);
+  --glass-strong: rgba(250, 244, 232, 0.78);
+  --glass-specular: rgba(255, 255, 255, 0.65);
+}
+
+.dark {
+  --bg: #120e0b;
+  --surface: #1c1511;
+  --surface-elevated: #261d17;
+  --ink: #f6efe4;
+  --ink-muted: #b09d8e;
+  --border: rgba(246, 239, 228, 0.12);
+  --accent: #e49c65;
+  --accent-soft: rgba(228, 156, 101, 0.16);
+  --honey: #e8be76;
+  --sage: #5cb28c;
+  --sage-soft: rgba(92, 178, 140, 0.16);
+  --glass: rgba(22, 17, 13, 0.56);
+  --glass-strong: rgba(22, 17, 13, 0.78);
+  --glass-specular: rgba(255, 255, 255, 0.14);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-honey: var(--honey);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Hide scrollbars globally across the entire site (root, modals, drawers, rails) */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.cove-grain {
+  background-image: radial-gradient(
+    rgba(34, 25, 20, 0.038) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 20px 20px;
+}
+
+.dark .cove-grain {
+  background-image: radial-gradient(
+    rgba(246, 239, 228, 0.032) 0.6px,
+    transparent 0.6px
+  );
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Lightweight GPU-friendly glass surfaces */
+.glass-bar {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    0 8px 24px -10px rgba(0, 0, 0, 0.16);
+}
+
+@media (min-width: 768px) {
+  .glass-bar {
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+}
+
+/* Pure GPU CSS keyframes (zero JS main-thread overhead on mobile) */
+@keyframes cove-blink-scroll {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes cove-calendar-wiggle {
+  0%,
+  72%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  78% {
+    transform: translateY(-4px) rotate(-8deg);
+  }
+  84% {
+    transform: translateY(0) rotate(7deg);
+  }
+  90% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+}
+
+@keyframes cove-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+.animate-cove-scroll {
+  animation: cove-blink-scroll 1.75s ease-in-out infinite;
+}
+
+.animate-cove-wiggle {
+  animation: cove-calendar-wiggle 3.8s ease-in-out infinite;
+}
+
+.animate-cove-ring {
+  animation: cove-pulse-ring 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cove-scroll,
+  .animate-cove-wiggle,
+  .animate-cove-ring {
+    animation: none;
+  }
 }

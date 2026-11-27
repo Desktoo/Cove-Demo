@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-27T13:36:19.759Z",
+  "events": [
+    {
+      "id": "evt-mwz0otvc-fbf8b1",
+      "title": "Some Event",
+      "dateLabel": "25 Dec 2026",
+      "timeLabel": "6:30 PM – 9:30 PM",
+      "space": "Indoor AC Coworking Lounge",
+      "entry": "Free Entry",
+      "description": "This is an christman event",
+      "image": "/api/uploads/event-1795786075141-4dff240a.png",
+      "featured": false,
+      "createdAt": "2026-11-27T13:28:39.480Z"
+    },
+    {
+      "id": "manual-brew-lab",
+      "title": "Manual Brew & Pour-Over Lab",
+      "dateLabel": "Sat, 6 Dec",
+      "timeLabel": "4:30 PM – 6:30 PM",
+      "space": "Specialty Brew Bar",
+      "entry": "₹299 incl. tasting",
+      "description": "Taste our small-batch 18-hour cold brews and hand-pour single-origin Indian roasts with live barista tips.",
+      "image": "/images/cove-espresso-bar.jpg",
+      "featured": true,
+      "collab": {
+        "name": "Blue Tokai Coffee Roasters",
+        "websiteUrl": "https://bluetokaicoffee.com",
+        "note": "Roaster Collab"
+      },
+      "createdAt": "2026-11-27T10:00:00.000Z"
+    }
+  ]
+}
