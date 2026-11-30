@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
-import { del, get, put } from "@vercel/blob";
+import { BlobAccessError, del, get, put } from "@vercel/blob";
 import {
   DEFAULT_EVENTS,
   normalizeExternalUrl,
@@ -35,12 +35,52 @@ const BLOB_IMAGES_PREFIX = "cove/events";
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (safely under Vercel's 4.5 MB body limit)
 
+let detectedBlobAccess: "public" | "private" | null = null;
+
 function isBlobMode(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-function getBlobAccess(): "public" | "private" {
-  return process.env.BLOB_ACCESS === "private" ? "private" : "public";
+function getInitialBlobAccess(): "public" | "private" {
+  if (process.env.BLOB_ACCESS === "private") return "private";
+  if (process.env.BLOB_ACCESS === "public") return "public";
+  return detectedBlobAccess ?? "public";
+}
+
+function shouldFlipBlobAccess(err: unknown): boolean {
+  if (err instanceof BlobAccessError) return true;
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes("private store") ||
+    msg.includes("public store") ||
+    msg.includes("cannot use public access") ||
+    msg.includes("cannot use private access")
+  );
+}
+
+/**
+ * Runs a Vercel Blob operation and automatically flips between "public" and
+ * "private" store access if the store was created with the opposite mode.
+ */
+async function runWithBlobAccess<T>(
+  operation: (access: "public" | "private") => Promise<T>
+): Promise<{ result: T; access: "public" | "private" }> {
+  const first = getInitialBlobAccess();
+  try {
+    const result = await operation(first);
+    detectedBlobAccess = first;
+    return { result, access: first };
+  } catch (err) {
+    if (!process.env.BLOB_ACCESS && shouldFlipBlobAccess(err)) {
+      const fallback: "public" | "private" =
+        first === "public" ? "private" : "public";
+      const result = await operation(fallback);
+      detectedBlobAccess = fallback;
+      return { result, access: fallback };
+    }
+    throw err;
+  }
 }
 
 function isVercelBlobUrl(imageUrl?: string): boolean {
@@ -72,10 +112,9 @@ async function readLocalDbEvents(): Promise<CafeEvent[] | null> {
 export async function readDbEvents(): Promise<CafeEvent[]> {
   if (isBlobMode()) {
     try {
-      const res = await get(BLOB_DB_PATH, {
-        access: getBlobAccess(),
-        useCache: false,
-      });
+      const { result: res } = await runWithBlobAccess((access) =>
+        get(BLOB_DB_PATH, { access, useCache: false })
+      );
       if (res && res.statusCode === 200 && res.stream) {
         const raw = await new Response(res.stream).text();
         const parsed = JSON.parse(raw) as DbSchema;
@@ -83,7 +122,8 @@ export async function readDbEvents(): Promise<CafeEvent[]> {
           return parsed.events;
         }
       }
-    } catch {
+    } catch (err) {
+      console.error("[db-adapter] Failed reading events from Vercel Blob:", err);
       // Fall back to local Db_data.json if Blob is unavailable or unseeded
     }
 
@@ -91,8 +131,8 @@ export async function readDbEvents(): Promise<CafeEvent[]> {
     const seed = (await readLocalDbEvents()) ?? DEFAULT_EVENTS;
     try {
       await writeDbEvents(seed);
-    } catch {
-      // Ignore seed write error on read path
+    } catch (err) {
+      console.error("[db-adapter] Failed seeding Vercel Blob:", err);
     }
     return seed;
   }
@@ -113,13 +153,15 @@ export async function writeDbEvents(events: CafeEvent[]): Promise<void> {
   const serialized = JSON.stringify(payload, null, 2);
 
   if (isBlobMode()) {
-    await put(BLOB_DB_PATH, serialized, {
-      access: getBlobAccess(),
-      contentType: "application/json",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      cacheControlMaxAge: 60,
-    });
+    await runWithBlobAccess((access) =>
+      put(BLOB_DB_PATH, serialized, {
+        access,
+        contentType: "application/json",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        cacheControlMaxAge: 60,
+      })
+    );
     // Best-effort local sync (ignored on read-only serverless filesystems like Vercel)
     try {
       await fs.writeFile(DB_FILE_PATH, serialized, "utf8");
@@ -127,6 +169,12 @@ export async function writeDbEvents(events: CafeEvent[]): Promise<void> {
       // Serverless read-only FS — Vercel Blob is the source of truth
     }
     return;
+  }
+
+  if (process.env.VERCEL === "1") {
+    throw new Error(
+      "BLOB_READ_WRITE_TOKEN is not configured for this Vercel environment. Connect your Vercel Blob store to Production and redeploy."
+    );
   }
 
   await fs.writeFile(DB_FILE_PATH, serialized, "utf8");
@@ -265,19 +313,26 @@ export async function replaceEventImage(
   const filename = `event-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${detected.ext}`;
 
   if (isBlobMode()) {
-    const access = getBlobAccess();
-    const blob = await put(`${BLOB_IMAGES_PREFIX}/${filename}`, buffer, {
-      access,
-      contentType: detected.mime,
-      addRandomSuffix: access === "public",
-      allowOverwrite: access === "private",
-    });
+    const { result: blob, access } = await runWithBlobAccess((mode) =>
+      put(`${BLOB_IMAGES_PREFIX}/${filename}`, buffer, {
+        access: mode,
+        contentType: detected.mime,
+        addRandomSuffix: mode === "public",
+        allowOverwrite: mode === "private",
+      })
+    );
 
     return {
       imageUrl: access === "public" ? blob.url : `/api/uploads/${filename}`,
       deletedPrevious,
       filename,
     };
+  }
+
+  if (process.env.VERCEL === "1") {
+    throw new Error(
+      "BLOB_READ_WRITE_TOKEN is not configured for this Vercel environment. Connect your Vercel Blob store to Production and redeploy."
+    );
   }
 
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
@@ -308,15 +363,16 @@ export async function readUploadedEventImage(
 
   if (isBlobMode()) {
     try {
-      const res = await get(`${BLOB_IMAGES_PREFIX}/${filename}`, {
-        access: getBlobAccess(),
-      });
+      const { result: res } = await runWithBlobAccess((access) =>
+        get(`${BLOB_IMAGES_PREFIX}/${filename}`, { access })
+      );
       if (res && res.statusCode === 200 && res.stream) {
         const buffer = Buffer.from(await new Response(res.stream).arrayBuffer());
         const detected = detectValidatedImageFormat(buffer);
         if (detected) return { buffer, mime: detected.mime };
       }
-    } catch {
+    } catch (err) {
+      console.error("[db-adapter] Failed reading image from Vercel Blob:", err);
       return null;
     }
   }

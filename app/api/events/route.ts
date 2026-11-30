@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { requireAdminApiAuth } from "@/lib/auth";
 import {
   buildNewEvent,
@@ -10,6 +10,7 @@ import {
 
 /** Public read-only endpoint for customer Home page & overlay. */
 export async function GET() {
+  await connection();
   const events = await readDbEvents();
   return NextResponse.json(
     { events },
@@ -62,11 +63,13 @@ export async function POST(request: Request) {
       { event: created, events: nextEvents },
       { status: 201 }
     );
-  } catch {
-    return NextResponse.json(
-      { error: "Could not save event to Db_data.json." },
-      { status: 500 }
-    );
+  } catch (err) {
+    console.error("[api/events POST]", err);
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Could not save event to storage.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -109,11 +112,11 @@ export async function PATCH(request: Request) {
 
     await writeDbEvents(nextEvents);
     return NextResponse.json({ events: nextEvents });
-  } catch {
-    return NextResponse.json(
-      { error: "Could not update event." },
-      { status: 500 }
-    );
+  } catch (err) {
+    console.error("[api/events PATCH]", err);
+    const message =
+      err instanceof Error ? err.message : "Could not update event.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -150,10 +153,10 @@ export async function DELETE(request: Request) {
 
     await writeDbEvents(remaining);
     return NextResponse.json({ events: remaining });
-  } catch {
-    return NextResponse.json(
-      { error: "Could not delete event." },
-      { status: 500 }
-    );
+  } catch (err) {
+    console.error("[api/events DELETE]", err);
+    const message =
+      err instanceof Error ? err.message : "Could not delete event.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

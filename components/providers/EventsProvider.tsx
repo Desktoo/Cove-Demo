@@ -19,6 +19,11 @@ interface UploadResult {
   error?: string;
 }
 
+interface MutationResult {
+  ok: boolean;
+  error?: string;
+}
+
 interface EventsContextValue {
   events: CafeEvent[];
   featuredEvent: CafeEvent | null;
@@ -28,13 +33,13 @@ interface EventsContextValue {
   openEventOverlay: (eventId?: string) => void;
   closeEventOverlay: () => void;
   selectOverlayEvent: (eventId: string) => void;
-  createEvent: (payload: CreateEventPayload) => Promise<{
-    ok: boolean;
-    error?: string;
-  }>;
-  deleteEvent: (id: string) => Promise<boolean>;
-  setFeaturedEvent: (id: string) => Promise<boolean>;
-  updateEventImage: (id: string, imageUrl: string) => Promise<boolean>;
+  createEvent: (payload: CreateEventPayload) => Promise<MutationResult>;
+  deleteEvent: (id: string) => Promise<MutationResult>;
+  setFeaturedEvent: (
+    id: string,
+    featured?: boolean
+  ) => Promise<MutationResult>;
+  updateEventImage: (id: string, imageUrl: string) => Promise<MutationResult>;
   uploadEventImage: (
     file: File,
     previousImageUrl?: string
@@ -122,57 +127,84 @@ export function EventsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const deleteEvent = useCallback(async (id: string) => {
+  const deleteEvent = useCallback(async (id: string): Promise<MutationResult> => {
     try {
       const res = await fetch(`/api/events?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
-      if (!res.ok) return false;
-      const data = (await res.json()) as { events?: CafeEvent[] };
+      const data = (await res.json()) as {
+        events?: CafeEvent[];
+        error?: string;
+      };
+      if (!res.ok) {
+        return { ok: false, error: data.error || `Delete failed (${res.status})` };
+      }
       if (Array.isArray(data.events)) {
         setEvents(data.events);
       }
-      return true;
+      return { ok: true };
     } catch {
-      return false;
+      return { ok: false, error: "Network error while deleting event." };
     }
   }, []);
 
-  const setFeaturedEvent = useCallback(async (id: string) => {
-    try {
-      const res = await fetch("/api/events", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, featured: true }),
-      });
-      if (!res.ok) return false;
-      const data = (await res.json()) as { events?: CafeEvent[] };
-      if (Array.isArray(data.events)) {
-        setEvents(data.events);
+  const setFeaturedEvent = useCallback(
+    async (id: string, featured = true): Promise<MutationResult> => {
+      try {
+        const res = await fetch("/api/events", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, featured }),
+        });
+        const data = (await res.json()) as {
+          events?: CafeEvent[];
+          error?: string;
+        };
+        if (!res.ok) {
+          return {
+            ok: false,
+            error: data.error || `Update failed (${res.status})`,
+          };
+        }
+        if (Array.isArray(data.events)) {
+          setEvents(data.events);
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "Network error while updating pin state." };
       }
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+    },
+    []
+  );
 
-  const updateEventImage = useCallback(async (id: string, image: string) => {
-    try {
-      const res = await fetch("/api/events", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, image }),
-      });
-      if (!res.ok) return false;
-      const data = (await res.json()) as { events?: CafeEvent[] };
-      if (Array.isArray(data.events)) {
-        setEvents(data.events);
+  const updateEventImage = useCallback(
+    async (id: string, image: string): Promise<MutationResult> => {
+      try {
+        const res = await fetch("/api/events", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, image }),
+        });
+        const data = (await res.json()) as {
+          events?: CafeEvent[];
+          error?: string;
+        };
+        if (!res.ok) {
+          return {
+            ok: false,
+            error: data.error || `Image update failed (${res.status})`,
+          };
+        }
+        if (Array.isArray(data.events)) {
+          setEvents(data.events);
+        }
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "Network error while updating image." };
       }
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+    },
+    []
+  );
 
   const uploadEventImage = useCallback(
     async (file: File, previousImageUrl?: string): Promise<UploadResult> => {

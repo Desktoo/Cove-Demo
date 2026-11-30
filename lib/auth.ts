@@ -121,13 +121,17 @@ export async function requireAdminApiAuth(
   request: Request
 ): Promise<SessionPayload | null> {
   const origin = request.headers.get("origin");
-  const host =
-    request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const candidateHosts = [
+    request.headers.get("x-forwarded-host"),
+    request.headers.get("host"),
+  ]
+    .filter((h): h is string => Boolean(h))
+    .map((h) => h.split(",")[0].trim().toLowerCase());
 
-  if (origin && host) {
+  if (origin && candidateHosts.length > 0) {
     try {
-      const originHost = new URL(origin).host;
-      if (originHost !== host) {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (!candidateHosts.includes(originHost)) {
         return null;
       }
     } catch {

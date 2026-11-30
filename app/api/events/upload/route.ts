@@ -37,6 +37,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
+    console.error("[api/events/upload POST]", err);
     const message =
       err instanceof Error ? err.message : "Image upload failed.";
     return NextResponse.json({ error: message }, { status: 400 });

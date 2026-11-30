@@ -57,7 +57,9 @@ export function EventsCrmStudio() {
 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [mutatingId, setMutatingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -137,17 +139,45 @@ export function EventsCrmStudio() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setActionError("");
     setReplacingId(eventId);
     const up = await uploadEventImage(file, oldImageUrl);
-    if (up.ok && up.imageUrl) {
-      await updateEventImage(eventId, up.imageUrl);
+    if (!up.ok || !up.imageUrl) {
+      setActionError(up.error || "Could not upload replacement image.");
+      setReplacingId(null);
+      return;
+    }
+    const res = await updateEventImage(eventId, up.imageUrl);
+    if (!res.ok) {
+      setActionError(res.error || "Could not update event image.");
     }
     setReplacingId(null);
+  };
+
+  const handleTogglePin = async (eventId: string, currentlyFeatured: boolean) => {
+    setActionError("");
+    setMutatingId(eventId);
+    const res = await setFeaturedEvent(eventId, !currentlyFeatured);
+    if (!res.ok) {
+      setActionError(res.error || "Could not update pin state.");
+    }
+    setMutatingId(null);
+  };
+
+  const handleDelete = async (eventId: string) => {
+    setActionError("");
+    setMutatingId(eventId);
+    const res = await deleteEvent(eventId);
+    if (!res.ok) {
+      setActionError(res.error || "Could not delete event.");
+    }
+    setMutatingId(null);
   };
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !dateLabel.trim()) return;
+    setActionError("");
     setSaving(true);
 
     const res = await createEvent({
@@ -166,17 +196,19 @@ export function EventsCrmStudio() {
     });
 
     setSaving(false);
-    if (res.ok) {
-      setTitle("");
-      setDateLabel("");
-      setDescription("");
-      setCollabName("");
-      setCollabWebsiteUrl("");
-      setImage(EVENT_COVER_PRESETS[0].src);
-      setHasCollab(false);
-      setSavedOk(true);
-      setTimeout(() => setSavedOk(false), 2400);
+    if (!res.ok) {
+      setActionError(res.error || "Could not publish event.");
+      return;
     }
+    setTitle("");
+    setDateLabel("");
+    setDescription("");
+    setCollabName("");
+    setCollabWebsiteUrl("");
+    setImage(EVENT_COVER_PRESETS[0].src);
+    setHasCollab(false);
+    setSavedOk(true);
+    setTimeout(() => setSavedOk(false), 2400);
   };
 
   if (!authChecked) {
@@ -308,6 +340,22 @@ export function EventsCrmStudio() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3 text-xs font-medium text-accent"
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError("")}
+            className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold hover:bg-accent/15 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Add Event Form */}
@@ -566,21 +614,30 @@ export function EventsCrmStudio() {
                       className="hidden"
                     />
                   </label>
-                  {!evt.featured && (
-                    <button
-                      type="button"
-                      onClick={() => void setFeaturedEvent(evt.id)}
-                      title="Show first"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink-muted hover:text-sage cursor-pointer"
-                    >
-                      <Pin className="h-3.5 w-3.5" />
-                    </button>
-                  )}
                   <button
                     type="button"
-                    onClick={() => void deleteEvent(evt.id)}
+                    disabled={mutatingId === evt.id}
+                    onClick={() =>
+                      void handleTogglePin(evt.id, Boolean(evt.featured))
+                    }
+                    title={evt.featured ? "Unpin event" : "Pin event (show first)"}
+                    aria-label={evt.featured ? "Unpin event" : "Pin event"}
+                    aria-pressed={Boolean(evt.featured)}
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer disabled:opacity-50",
+                      evt.featured
+                        ? "border-sage bg-sage text-sage-ink"
+                        : "border-line bg-surface-elevated text-ink-muted hover:text-sage"
+                    )}
+                  >
+                    <Pin className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={mutatingId === evt.id}
+                    onClick={() => void handleDelete(evt.id)}
                     title="Delete event"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink-muted hover:text-accent cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink-muted hover:text-accent cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
