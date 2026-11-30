@@ -62,7 +62,7 @@ export function EventOverlayModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeEventOverlay}
-            className="fixed inset-0 bg-black/82 backdrop-blur-md"
+            className="fixed inset-0 bg-[#05120c]/82 backdrop-blur-md"
           />
 
           {/* Floating Card Overlay with clean margin on mobile & desktop */}
@@ -98,7 +98,7 @@ export function EventOverlayModal() {
                 </motion.div>
               </AnimatePresence>
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/35" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/90 via-[#0c261b]/32 to-[#071710]/35" />
 
               <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
                 <Badge tone="dark">{currentEvent.dateLabel}</Badge>
@@ -109,13 +109,13 @@ export function EventOverlayModal() {
                 type="button"
                 onClick={closeEventOverlay}
                 aria-label="Close event details"
-                className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/80 cursor-pointer"
+                className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#b6e0cb]/25 bg-[#071710]/65 text-[#eef5f0] backdrop-blur-md transition-colors hover:bg-[#0c261b]/85 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="absolute inset-x-4 bottom-3.5 text-white sm:inset-x-5 sm:bottom-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8be76]">
+              <div className="absolute inset-x-4 bottom-3.5 text-[#eef5f0] sm:inset-x-5 sm:bottom-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8c882]">
                   Hosted at The Cove · Alwar
                 </p>
                 <h3 className="mt-1 font-serif text-3xl leading-tight sm:text-4xl">
@@ -142,7 +142,7 @@ export function EventOverlayModal() {
                         className={cn(
                           "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer",
                           active
-                            ? "border-sage bg-sage text-white"
+                            ? "border-sage bg-sage text-sage-ink"
                             : "border-line bg-surface-elevated text-ink-muted hover:text-ink"
                         )}
                       >
@@ -218,7 +218,7 @@ export function EventOverlayModal() {
                       href={currentEvent.collab.websiteUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg transition-colors hover:bg-accent hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg transition-colors hover:bg-accent hover:text-accent-ink"
                     >
                       <span>Visit Site</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -232,7 +232,7 @@ export function EventOverlayModal() {
                 href={rsvpHref}
                 target="_blank"
                 rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3.5 text-sm font-semibold text-white shadow-md shadow-sage/25 transition-opacity hover:opacity-95"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3.5 text-sm font-semibold text-sage-ink shadow-md shadow-sage/20 transition-opacity hover:opacity-95"
               >
                 <Send className="h-4 w-4" />
                 <span>Reserve Spot via WhatsApp</span>

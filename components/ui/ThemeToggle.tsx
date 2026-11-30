@@ -18,8 +18,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={toggleTheme}
       whileTap={{ scale: 0.92 }}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Sunlit light mode" : "Espresso dark mode"}
+      aria-label={isDark ? "Switch to botanical mist light mode" : "Switch to deep forest mode"}
+      title={isDark ? "Botanical mist light mode" : "Deep cove forest mode"}
       className={cn(
         "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-elevated/90 text-ink shadow-xs transition-colors hover:border-accent/50 cursor-pointer",
         className

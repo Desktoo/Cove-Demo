@@ -151,7 +151,7 @@ export function RouteSection() {
                 rel="noreferrer"
                 whileHover={{ y: -1.5 }}
                 whileTap={{ scale: 0.98 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-semibold text-white shadow-md shadow-accent/20 transition-opacity hover:opacity-95"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-semibold text-accent-ink shadow-md shadow-accent/20 transition-opacity hover:opacity-95"
               >
                 <Navigation className="h-4 w-4" />
                 <span>Start Directions in Google Maps</span>

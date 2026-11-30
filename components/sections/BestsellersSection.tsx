@@ -101,7 +101,7 @@ export function BestsellersSection() {
             </Badge>
             <Link
               href="/menu"
-              className="inline-flex items-center gap-1.5 rounded-full bg-sage px-4 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 hover:opacity-95"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sage px-4 py-2 text-xs font-semibold text-sage-ink transition-transform hover:-translate-y-0.5 hover:opacity-95"
             >
               <span>Full Menu ({MENU_ITEMS.length})</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -140,7 +140,7 @@ export function BestsellersSection() {
                       />
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/62 via-transparent to-[#071710]/18" />
 
                   {item.tag && (
                     <div className="absolute left-3 top-3">
@@ -174,7 +174,7 @@ export function BestsellersSection() {
                         whileTap={{ scale: 0.92 }}
                         onClick={() => addItem(item)}
                         aria-label={`Add ${item.name} to tray`}
-                        className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold text-bg transition-colors hover:bg-sage hover:text-white cursor-pointer"
+                        className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold text-bg transition-colors hover:bg-sage hover:text-sage-ink cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add</span>
@@ -196,7 +196,7 @@ export function BestsellersSection() {
                           type="button"
                           onClick={() => addItem(item)}
                           aria-label={`Add one more ${item.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white cursor-pointer"
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-ink cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -224,7 +224,7 @@ export function BestsellersSection() {
                 desserts.
               </p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-sage px-5 py-3 text-xs font-semibold text-white transition-opacity group-hover:opacity-90">
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-sage px-5 py-3 text-xs font-semibold text-sage-ink transition-opacity group-hover:opacity-90">
               <span>Explore Full Menu</span>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>

@@ -3,37 +3,61 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #faf4e8;
-  --surface: #f1e7d6;
-  --surface-elevated: #fffdf8;
-  --ink: #221914;
-  --ink-muted: #6e5c50;
-  --border: rgba(34, 25, 20, 0.1);
-  --accent: #c4763c;
-  --accent-soft: rgba(196, 118, 60, 0.14);
-  --honey: #d8a258;
-  --sage: #18513c;
-  --sage-soft: rgba(24, 81, 60, 0.12);
-  --glass: rgba(250, 244, 232, 0.62);
-  --glass-strong: rgba(250, 244, 232, 0.78);
-  --glass-specular: rgba(255, 255, 255, 0.65);
+  /* #0C261B tonal & hue-adjusted palette ramp */
+  --cove-deep: #071710;
+  --cove-base: #0c261b;
+  --cove-surface: #123325;
+  --cove-elevated: #184130;
+  --cove-pine: #215740;
+  --cove-teal: #144339;
+  --cove-jade: #388e6b;
+  --cove-mint: #5cc497;
+  --cove-mist: #9ebdad;
+  --cove-foam: #eef5f0;
+
+  /* Default Light Theme — Botanical Mist (tinted directly from #0C261B) */
+  --bg: #eef4f0;
+  --surface: #e2ede6;
+  --surface-elevated: #f8fbf9;
+  --ink: #0c261b;
+  --ink-muted: #3b5d4d;
+  --border: rgba(12, 38, 27, 0.12);
+  --accent: #8f6321;
+  --accent-ink: #f8fbf9;
+  --accent-soft: rgba(143, 99, 33, 0.13);
+  --honey: #c49546;
+  --sage: #144d36;
+  --sage-ink: #f8fbf9;
+  --sage-soft: rgba(20, 77, 54, 0.12);
+  --glass: rgba(238, 244, 240, 0.68);
+  --glass-strong: rgba(238, 244, 240, 0.84);
+  --glass-specular: rgba(255, 255, 255, 0.72);
+  --ambient-glow-1: rgba(20, 77, 54, 0.11);
+  --ambient-glow-2: rgba(196, 149, 70, 0.12);
+  --ambient-glow-3: rgba(20, 67, 57, 0.09);
 }
 
 .dark {
-  --bg: #120e0b;
-  --surface: #1c1511;
-  --surface-elevated: #261d17;
-  --ink: #f6efe4;
-  --ink-muted: #b09d8e;
-  --border: rgba(246, 239, 228, 0.12);
-  --accent: #e49c65;
-  --accent-soft: rgba(228, 156, 101, 0.16);
-  --honey: #e8be76;
-  --sage: #5cb28c;
-  --sage-soft: rgba(92, 178, 140, 0.16);
-  --glass: rgba(22, 17, 13, 0.56);
-  --glass-strong: rgba(22, 17, 13, 0.78);
-  --glass-specular: rgba(255, 255, 255, 0.14);
+  /* Dark Mode — Deep Cove Forest (#0C261B base with harmonious emerald, teal & champagne hues/tints) */
+  --bg: #0c261b;
+  --surface: #123325;
+  --surface-elevated: #184130;
+  --ink: #eef5f0;
+  --ink-muted: #9ebdad;
+  --border: rgba(182, 224, 203, 0.14);
+  --accent: #dbb064;
+  --accent-ink: #071710;
+  --accent-soft: rgba(219, 176, 100, 0.15);
+  --honey: #e8c882;
+  --sage: #5cc497;
+  --sage-ink: #071710;
+  --sage-soft: rgba(92, 196, 151, 0.15);
+  --glass: rgba(12, 38, 27, 0.66);
+  --glass-strong: rgba(12, 38, 27, 0.86);
+  --glass-specular: rgba(190, 232, 211, 0.15);
+  --ambient-glow-1: rgba(56, 142, 107, 0.18);
+  --ambient-glow-2: rgba(219, 176, 100, 0.11);
+  --ambient-glow-3: rgba(20, 92, 76, 0.16);
 }
 
 @theme inline {
@@ -44,10 +68,16 @@
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--border);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-honey: var(--honey);
   --color-sage: var(--sage);
+  --color-sage-ink: var(--sage-ink);
   --color-sage-soft: var(--sage-soft);
+  --color-cove-deep: var(--cove-deep);
+  --color-cove-base: var(--cove-base);
+  --color-cove-pine: var(--cove-pine);
+  --color-cove-teal: var(--cove-teal);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -97,7 +127,7 @@ body {
 
 .cove-grain {
   background-image: radial-gradient(
-    rgba(34, 25, 20, 0.038) 0.6px,
+    rgba(12, 38, 27, 0.045) 0.6px,
     transparent 0.6px
   );
   background-size: 20px 20px;
@@ -105,7 +135,7 @@ body {
 
 .dark .cove-grain {
   background-image: radial-gradient(
-    rgba(246, 239, 228, 0.032) 0.6px,
+    rgba(182, 224, 203, 0.042) 0.6px,
     transparent 0.6px
   );
 }
@@ -125,7 +155,7 @@ body {
   -webkit-backdrop-filter: blur(12px);
   box-shadow:
     inset 0 1px 0 var(--glass-specular),
-    0 8px 24px -10px rgba(0, 0, 0, 0.16);
+    0 8px 24px -10px rgba(4, 15, 10, 0.28);
 }
 
 @media (min-width: 768px) {

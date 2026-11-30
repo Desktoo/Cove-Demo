@@ -19,10 +19,10 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = "the-cove-theme";
+const STORAGE_KEY = "the-cove-theme-v3";
 const THEME_EVENT = "cove-theme-change";
 
-/** Light mode is always default unless user explicitly chose dark mode. */
+/** Light mode (Botanical Mist tinted from #0C261B) is default unless user explicitly chose dark mode. */
 function readClientTheme(): Theme {
   if (typeof window === "undefined") return "light";
   return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";

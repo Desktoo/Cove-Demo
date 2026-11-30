@@ -42,8 +42,8 @@ export function Navbar() {
         className={cn(
           "pointer-events-auto relative mx-auto flex w-full max-w-6xl items-center justify-between rounded-full border px-3.5 py-2 backdrop-blur-md transition-colors duration-300 md:backdrop-blur-2xl md:backdrop-saturate-[180%] sm:px-5",
           overDarkHero
-            ? "border-white/25 bg-white/10 text-[#fbf6ec] shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_8px_24px_rgba(0,0,0,0.18)]"
-            : "border-white/40 bg-white/15 text-ink shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_8px_24px_rgba(0,0,0,0.1)] dark:border-white/18 dark:bg-white/8 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_28px_rgba(0,0,0,0.35)]"
+            ? "border-[#b6e0cb]/22 bg-[#0c261b]/38 text-[#eef5f0] shadow-[inset_0_1px_1px_rgba(190,232,211,0.28),0_8px_24px_rgba(4,16,11,0.32)]"
+            : "border-[#0c261b]/14 bg-[#f8fbf9]/70 text-ink shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),0_8px_24px_rgba(12,38,27,0.1)] dark:border-[#b6e0cb]/16 dark:bg-[#0c261b]/68 dark:shadow-[inset_0_1px_1px_rgba(190,232,211,0.16),0_10px_28px_rgba(4,16,11,0.45)]"
         )}
       >
         <Link
@@ -69,8 +69,8 @@ export function Navbar() {
                   isMenuActive
                     ? "bg-ink text-bg"
                     : overDarkHero
-                      ? "text-[#fbf6ec]/90 hover:bg-white/15 hover:text-white"
-                      : "text-ink/85 hover:bg-white/30 hover:text-ink dark:hover:bg-white/12"
+                      ? "text-[#eef5f0]/90 hover:bg-[#b6e0cb]/15 hover:text-white"
+                      : "text-ink/85 hover:bg-[#0c261b]/8 hover:text-ink dark:hover:bg-[#b6e0cb]/12"
                 )}
               >
                 {link.label}
@@ -85,7 +85,7 @@ export function Navbar() {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer",
                 overDarkHero
-                  ? "text-[#e8be76] hover:bg-white/15"
+                  ? "text-[#e8c882] hover:bg-[#b6e0cb]/15"
                   : "text-sage hover:bg-sage-soft"
               )}
             >
@@ -101,14 +101,14 @@ export function Navbar() {
             className={cn(
               "hidden h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold backdrop-blur-xl transition-colors sm:inline-flex",
               overDarkHero
-                ? "border-white/25 bg-white/10 text-[#fbf6ec] hover:bg-white/20"
-                : "border-white/40 bg-white/20 text-ink hover:bg-white/35 dark:border-white/15 dark:bg-white/10"
+                ? "border-[#b6e0cb]/22 bg-[#0c261b]/40 text-[#eef5f0] hover:bg-[#184130]/65"
+                : "border-[#0c261b]/14 bg-[#f8fbf9]/55 text-ink hover:bg-[#f8fbf9]/85 dark:border-[#b6e0cb]/16 dark:bg-[#123325]/70 dark:hover:bg-[#184130]/90"
             )}
           >
             <MapPin
               className={cn(
                 "h-3.5 w-3.5",
-                overDarkHero ? "text-[#e8be76]" : "text-accent"
+                overDarkHero ? "text-[#e8c882]" : "text-accent"
               )}
             />
             <span>Route</span>
@@ -121,7 +121,7 @@ export function Navbar() {
             aria-label="Open table order tray"
             className={cn(
               "relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer sm:px-3.5",
-              overDarkHero ? "bg-[#faf4e8] text-[#1e1510]" : "bg-ink text-bg"
+              overDarkHero ? "bg-[#eef5f0] text-[#0c261b]" : "bg-ink text-bg"
             )}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ export function Navbar() {
                 key={totalCount}
                 initial={{ scale: 0.6 }}
                 animate={{ scale: 1 }}
-                className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-white"
+                className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-accent-ink"
               >
                 {totalCount}
               </motion.span>
@@ -142,8 +142,8 @@ export function Navbar() {
             className={cn(
               "h-9 w-9 backdrop-blur-xl",
               overDarkHero
-                ? "border-white/25 bg-white/12 text-[#fbf6ec] hover:border-white/45"
-                : "border-white/40 bg-white/20 text-ink dark:border-white/15 dark:bg-white/10"
+                ? "border-[#b6e0cb]/24 bg-[#0c261b]/45 text-[#eef5f0] hover:border-[#e8c882]/55"
+                : "border-[#0c261b]/14 bg-[#f8fbf9]/65 text-ink dark:border-[#b6e0cb]/16 dark:bg-[#123325]/75"
             )}
           />
         </div>

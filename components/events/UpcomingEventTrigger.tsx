@@ -31,11 +31,11 @@ export function UpcomingEventTrigger() {
             type="button"
             onClick={() => openEventOverlay(featuredEvent.id)}
             aria-label={`View upcoming event: ${featuredEvent.title}`}
-            className="animate-cove-wiggle relative flex h-13 w-13 items-center justify-center rounded-full border border-[#e6c677]/65 bg-[#154634] text-[#faf2da] shadow-lg shadow-[#154634]/35 transition-transform active:scale-90 cursor-pointer sm:h-14 sm:w-14"
+            className="animate-cove-wiggle relative flex h-13 w-13 items-center justify-center rounded-full border border-[#e8c882]/65 bg-[#0c261b] text-[#eef5f0] shadow-lg shadow-[#04120c]/50 transition-transform active:scale-90 cursor-pointer sm:h-14 sm:w-14"
           >
             <CalendarDays className="h-5 w-5 sm:h-6 sm:w-6" />
 
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-accent px-1 font-mono text-[10px] font-bold text-white shadow-sm">
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-accent px-1 font-mono text-[10px] font-bold text-accent-ink shadow-sm">
               {events.length}
             </span>
           </button>

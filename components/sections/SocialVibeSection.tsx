@@ -122,8 +122,8 @@ export function SocialVibeSection() {
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-85" />
-              <span className="absolute bottom-3 left-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/72 via-transparent to-transparent opacity-90" />
+              <span className="absolute bottom-3 left-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#eef5f0]">
                 {shot.caption}
               </span>
             </a>

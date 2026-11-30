@@ -1,6 +1,7 @@
 /**
- * Zero-blur pure radial gradient golden-hour atmosphere.
- * Replaces GPU-heavy blur(120px) scroll-scrubbed orbs so mobile stays locked at 60fps.
+ * Zero-blur pure radial gradient botanical forest & warm champagne atmosphere.
+ * Uses hue-adjusted glows around #0C261B (emerald-jade, cove-teal & warm gold)
+ * while staying locked at 60fps on mobile.
  */
 export function WarmAmbientBackdrop() {
   return (
@@ -9,7 +10,7 @@ export function WarmAmbientBackdrop() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       style={{
         backgroundImage:
-          "radial-gradient(620px circle at 88% 6%, rgba(217,160,91,0.18), transparent 65%), radial-gradient(560px circle at 8% 58%, rgba(196,118,60,0.12), transparent 65%)",
+          "radial-gradient(680px circle at 86% 8%, var(--ambient-glow-1), transparent 64%), radial-gradient(580px circle at 10% 54%, var(--ambient-glow-2), transparent 66%), radial-gradient(620px circle at 74% 88%, var(--ambient-glow-3), transparent 65%)",
       }}
     />
   );

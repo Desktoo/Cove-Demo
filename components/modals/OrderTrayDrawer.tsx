@@ -50,7 +50,7 @@ export function OrderTrayDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeTray}
-            className="fixed inset-0 z-[90] bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 z-[90] bg-[#05120c]/60 backdrop-blur-xs"
           />
 
           <motion.aside
@@ -143,7 +143,7 @@ export function OrderTrayDrawer() {
                           type="button"
                           onClick={() => addItem(item)}
                           aria-label={`Add one ${item.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white cursor-pointer"
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-ink cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -185,7 +185,7 @@ export function OrderTrayDrawer() {
                       href={whatsappHref}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>WhatsApp Cafe</span>

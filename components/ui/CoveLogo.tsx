@@ -16,14 +16,21 @@ export function CoveLogo({ className }: CoveLogoProps) {
       aria-hidden="true"
       className={cn("h-9 w-9 shrink-0 drop-shadow-xs", className)}
     >
-      <circle cx="32" cy="32" r="30" fill="#154634" />
+      <circle cx="32" cy="32" r="30" fill="#0C261B" />
       <circle
         cx="32"
         cy="32"
-        r="26.5"
+        r="29.2"
+        stroke="#215740"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
         stroke="#E6C677"
         strokeWidth="1.6"
-        strokeOpacity="0.9"
+        strokeOpacity="0.92"
       />
       <text
         x="32"

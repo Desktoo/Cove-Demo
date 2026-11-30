@@ -113,7 +113,7 @@ export function OverlapLayer({
       className={cn(
         "sticky w-full",
         !isFirst &&
-          "rounded-t-[1.75rem] shadow-[0_-14px_34px_rgba(18,12,8,0.18)] dark:shadow-[0_-16px_38px_rgba(0,0,0,0.55)] sm:rounded-t-[2.75rem] sm:shadow-[0_-22px_55px_rgba(18,12,8,0.22)]",
+          "rounded-t-[1.75rem] shadow-[0_-14px_34px_rgba(4,16,11,0.22)] dark:shadow-[0_-18px_42px_rgba(3,12,8,0.62)] sm:rounded-t-[2.75rem] sm:shadow-[0_-22px_55px_rgba(4,16,11,0.26)]",
         surfaceClassName,
         className
       )}
@@ -130,7 +130,7 @@ export function OverlapLayer({
         <div
           ref={scrimRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 hidden bg-[#120d0a] opacity-0 md:block"
+          className="pointer-events-none absolute inset-0 z-30 hidden bg-[#06140e] opacity-0 md:block"
         />
       </div>
     </div>

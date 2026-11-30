@@ -110,22 +110,22 @@ export function SpacesAmenitiesSection() {
               </AnimatePresence>
             </GsapParallax>
 
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/82 via-transparent to-[#071710]/24" />
 
             <div className="absolute left-4 top-4">
               <Badge tone="dark">{activeZone.tag}</Badge>
             </div>
 
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/55 px-4 py-3 text-white backdrop-blur-md">
+            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-[#b6e0cb]/20 bg-[#071710]/70 px-4 py-3 text-[#eef5f0] backdrop-blur-md">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8be76]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8c882]">
                   {activeZone.name}
                 </p>
                 <p className="truncate text-sm font-medium">
                   {activeZone.bestFor}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px]">
+              <span className="shrink-0 rounded-full bg-[#b6e0cb]/16 px-3 py-1 font-mono text-[11px]">
                 {activeZone.bestWindow}
               </span>
             </div>
@@ -148,7 +148,7 @@ export function SpacesAmenitiesSection() {
                       onClick={() => setZoneId(zone.id)}
                       className={cn(
                         "relative rounded-full py-2 text-xs font-semibold transition-colors cursor-pointer",
-                        selected ? "text-white" : "text-ink-muted hover:text-ink"
+                        selected ? "text-sage-ink" : "text-ink-muted hover:text-ink"
                       )}
                     >
                       {selected && (
@@ -233,7 +233,7 @@ export function SpacesAmenitiesSection() {
               href={reserveWorkHref}
               target="_blank"
               rel="noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3 text-xs font-semibold text-white transition-opacity hover:opacity-95"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3 text-xs font-semibold text-sage-ink transition-opacity hover:opacity-95"
             >
               <span>Hold a Table via WhatsApp</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

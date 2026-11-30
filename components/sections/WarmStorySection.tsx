@@ -151,11 +151,11 @@ export function WarmStorySection() {
               />
             </div>
 
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#19120e]/85 via-[#19120e]/20 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071811]/90 via-[#0c261b]/28 to-transparent" />
 
             <div className="absolute inset-x-4 bottom-4 flex flex-col items-start justify-between gap-4 sm:inset-x-8 sm:bottom-8 sm:flex-row sm:items-end">
-              <div className="max-w-lg text-white">
-                <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#e8be76]">
+              <div className="max-w-lg text-[#eef5f0]">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#e8c882]">
                   <Mountain className="h-3.5 w-3.5" />
                   Open-Air Terrace · Kala Kuan
                 </p>
@@ -166,10 +166,10 @@ export function WarmStorySection() {
 
               <Link
                 href="/menu"
-                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#faf4e8] px-5 py-3 text-xs font-semibold text-[#221914] shadow-lg transition-transform hover:-translate-y-0.5"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#eef5f0] px-5 py-3 text-xs font-semibold text-[#0c261b] shadow-lg shadow-[#04120c]/35 transition-transform hover:-translate-y-0.5 hover:bg-white"
               >
                 <span>See What&apos;s Pouring</span>
-                <ArrowUpRight className="h-4 w-4 text-[#18513c]" />
+                <ArrowUpRight className="h-4 w-4 text-[#144d36]" />
               </Link>
             </div>
           </div>

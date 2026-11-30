@@ -234,7 +234,7 @@ export function EventsCrmStudio() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="h-11 w-full rounded-full bg-sage text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="h-11 w-full rounded-full bg-sage text-sm font-semibold text-sage-ink transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               {loggingIn ? "Signing in..." : "Sign In"}
             </button>
@@ -381,7 +381,7 @@ export function EventsCrmStudio() {
                 </span>
               </div>
 
-              <label className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg transition-colors hover:bg-sage hover:text-white cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg transition-colors hover:bg-sage hover:text-sage-ink cursor-pointer">
                 <ImagePlus className="h-3.5 w-3.5" />
                 <span>{uploading ? "Uploading..." : "Upload Photo"}</span>
                 <input
@@ -472,7 +472,7 @@ export function EventsCrmStudio() {
             <button
               type="submit"
               disabled={saving || uploading}
-              className="rounded-full bg-sage px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="rounded-full bg-sage px-6 py-2.5 text-sm font-semibold text-sage-ink transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
             >
               {saving ? "Publishing..." : "Publish Event"}
             </button>

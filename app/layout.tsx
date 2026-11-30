@@ -44,16 +44,16 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f3ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#110e0c" },
+    { media: "(prefers-color-scheme: light)", color: "#eef4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c261b" },
   ],
 };
 
-/** Light mode is default; only enable dark mode if explicitly saved by user. */
+/** Light mode (Botanical Mist tinted from #0C261B) is default; only enable dark mode if explicitly saved. */
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    if (localStorage.getItem('the-cove-theme') === 'dark') {
+    if (localStorage.getItem('the-cove-theme-v3') === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');

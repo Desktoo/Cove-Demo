@@ -13,7 +13,7 @@ const TONE_MAP: Record<BadgeTone, string> = {
   neutral: "bg-surface text-ink-muted border-line",
   accent: "bg-accent-soft text-accent border-accent/25",
   sage: "bg-sage-soft text-sage border-sage/25",
-  dark: "bg-black/60 text-white border-white/15 backdrop-blur-md",
+  dark: "bg-[#071710]/74 text-[#eef5f0] border-[#b6e0cb]/20 backdrop-blur-md",
 };
 
 export function Badge({

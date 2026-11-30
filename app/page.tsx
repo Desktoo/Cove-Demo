@@ -17,7 +17,7 @@ export default function HomePage() {
       <WarmAmbientBackdrop />
       <Navbar />
       <main className="relative flex-1">
-        <OverlapLayer zIndex={10} isFirst surfaceClassName="bg-[#120d0a]">
+        <OverlapLayer zIndex={10} isFirst surfaceClassName="bg-[#071710]">
           <HeroSection />
         </OverlapLayer>
 

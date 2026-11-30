@@ -101,7 +101,7 @@ export function MenuSection() {
                 className={cn(
                   "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors cursor-pointer",
                   bestsellersOnly
-                    ? "border-accent bg-accent text-white"
+                    ? "border-accent bg-accent text-accent-ink"
                     : "border-line bg-surface-elevated text-ink-muted hover:text-ink"
                 )}
               >
@@ -218,7 +218,7 @@ export function MenuSection() {
                         whileTap={{ scale: 0.9 }}
                         onClick={() => addItem(item)}
                         aria-label={`Add ${item.name}`}
-                        className="inline-flex h-9 items-center gap-1 rounded-full border border-line bg-bg px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-accent hover:text-white cursor-pointer"
+                        className="inline-flex h-9 items-center gap-1 rounded-full border border-line bg-bg px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add</span>
@@ -240,7 +240,7 @@ export function MenuSection() {
                           type="button"
                           onClick={() => addItem(item)}
                           aria-label={`Add one more ${item.name}`}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white cursor-pointer"
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-ink cursor-pointer"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
@@ -289,7 +289,7 @@ export function MenuSection() {
               <button
                 type="button"
                 onClick={openTray}
-                className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-ink cursor-pointer"
               >
                 Open Tray
               </button>

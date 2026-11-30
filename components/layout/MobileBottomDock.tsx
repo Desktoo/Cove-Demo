@@ -33,8 +33,8 @@ export function MobileBottomDock() {
         className={cn(
           "pointer-events-auto mx-auto grid max-w-[340px] grid-cols-4 items-center gap-1 rounded-full border p-1.5 backdrop-blur-md transition-colors duration-300",
           overDarkHero
-            ? "border-white/25 bg-white/12 text-[#fbf6ec] shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_10px_24px_rgba(0,0,0,0.32)]"
-            : "border-white/40 bg-white/20 text-ink shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_10px_24px_rgba(0,0,0,0.14)] dark:border-white/18 dark:bg-white/10 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_10px_24px_rgba(0,0,0,0.45)]"
+            ? "border-[#b6e0cb]/22 bg-[#0c261b]/52 text-[#eef5f0] shadow-[inset_0_1px_1px_rgba(190,232,211,0.28),0_10px_24px_rgba(4,16,11,0.42)]"
+            : "border-[#0c261b]/14 bg-[#f8fbf9]/72 text-ink shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),0_10px_24px_rgba(12,38,27,0.14)] dark:border-[#b6e0cb]/16 dark:bg-[#0c261b]/74 dark:shadow-[inset_0_1px_1px_rgba(190,232,211,0.16),0_10px_24px_rgba(4,16,11,0.52)]"
         )}
       >
         {onMenu ? (
@@ -67,7 +67,7 @@ export function MobileBottomDock() {
           href="/#route"
           className={cn(
             "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 font-semibold",
-            overDarkHero ? "text-[#e8be76]" : "text-accent"
+            overDarkHero ? "text-[#e8c882]" : "text-accent"
           )}
         >
           <Compass className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function MobileBottomDock() {
           onClick={openTray}
           className={cn(
             "flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 font-semibold cursor-pointer",
-            overDarkHero ? "bg-[#faf4e8] text-[#1e1510]" : "bg-ink text-bg"
+            overDarkHero ? "bg-[#eef5f0] text-[#0c261b]" : "bg-ink text-bg"
           )}
         >
           <ShoppingBag className="h-4 w-4" />
