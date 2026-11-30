@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
+import { del, get, put } from "@vercel/blob";
 import {
   DEFAULT_EVENTS,
   normalizeExternalUrl,
@@ -29,117 +30,33 @@ export interface CreateEventPayload {
 
 const DB_FILE_PATH = path.join(process.cwd(), "Db_data.json");
 const UPLOADS_DIR = path.join(process.cwd(), "uploads", "events");
+const BLOB_DB_PATH = "cove/Db_data.json";
+const BLOB_IMAGES_PREFIX = "cove/events";
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (safely under Vercel's 4.5 MB body limit)
 
-function isGitHubMode(): boolean {
-  return Boolean(
-    process.env.GITHUB_TOKEN &&
-      process.env.GITHUB_OWNER &&
-      process.env.GITHUB_REPO
-  );
+function isBlobMode(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-function getGitHubConfig() {
-  return {
-    token: process.env.GITHUB_TOKEN!,
-    owner: process.env.GITHUB_OWNER!,
-    repo: process.env.GITHUB_REPO!,
-    branch: process.env.GITHUB_BRANCH || "main",
-  };
+function getBlobAccess(): "public" | "private" {
+  return process.env.BLOB_ACCESS === "private" ? "private" : "public";
 }
 
-async function githubFetchContent(repoPath: string): Promise<{
-  sha: string;
-  content: string;
-} | null> {
-  const { token, owner, repo, branch } = getGitHubConfig();
-  const res = await fetch(
-    `https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}?ref=${branch}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-      },
-      cache: "no-store",
-    }
-  );
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GitHub read failed (${res.status})`);
-  const json = (await res.json()) as { sha: string; content: string };
-  return json;
-}
-
-async function githubPutFile(
-  repoPath: string,
-  base64Content: string,
-  message: string
-): Promise<void> {
-  const { token, owner, repo, branch } = getGitHubConfig();
-  const existing = await githubFetchContent(repoPath);
-  const res = await fetch(
-    `https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}`,
-    {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        message,
-        content: base64Content,
-        branch,
-        ...(existing ? { sha: existing.sha } : {}),
-      }),
-    }
-  );
-  if (!res.ok) throw new Error(`GitHub write failed (${res.status})`);
-}
-
-async function githubDeleteFile(
-  repoPath: string,
-  message: string
-): Promise<void> {
-  const { token, owner, repo, branch } = getGitHubConfig();
-  const existing = await githubFetchContent(repoPath);
-  if (!existing) return;
-  const res = await fetch(
-    `https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        message,
-        sha: existing.sha,
-        branch,
-      }),
-    }
-  );
-  if (!res.ok && res.status !== 404) {
-    throw new Error(`GitHub delete failed (${res.status})`);
+function isVercelBlobUrl(imageUrl?: string): boolean {
+  if (!imageUrl) return false;
+  try {
+    const parsed = new URL(imageUrl);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
   }
 }
 
-export async function readDbEvents(): Promise<CafeEvent[]> {
-  if (isGitHubMode()) {
-    try {
-      const gh = await githubFetchContent("Db_data.json");
-      if (gh) {
-        const parsed = JSON.parse(
-          Buffer.from(gh.content, "base64").toString("utf8")
-        ) as DbSchema;
-        if (Array.isArray(parsed.events)) return parsed.events;
-      }
-    } catch {
-      // Fall back to local Db_data.json
-    }
-  }
-
+async function readLocalDbEvents(): Promise<CafeEvent[] | null> {
   try {
     const raw = await fs.readFile(DB_FILE_PATH, "utf8");
     const parsed = JSON.parse(raw) as DbSchema;
@@ -147,8 +64,41 @@ export async function readDbEvents(): Promise<CafeEvent[]> {
       return parsed.events;
     }
   } catch {
-    // Initialize Db_data.json on first boot
+    // Local file missing or unreadable
   }
+  return null;
+}
+
+export async function readDbEvents(): Promise<CafeEvent[]> {
+  if (isBlobMode()) {
+    try {
+      const res = await get(BLOB_DB_PATH, {
+        access: getBlobAccess(),
+        useCache: false,
+      });
+      if (res && res.statusCode === 200 && res.stream) {
+        const raw = await new Response(res.stream).text();
+        const parsed = JSON.parse(raw) as DbSchema;
+        if (Array.isArray(parsed.events)) {
+          return parsed.events;
+        }
+      }
+    } catch {
+      // Fall back to local Db_data.json if Blob is unavailable or unseeded
+    }
+
+    // First boot on Blob: seed from bundled Db_data.json (or DEFAULT_EVENTS)
+    const seed = (await readLocalDbEvents()) ?? DEFAULT_EVENTS;
+    try {
+      await writeDbEvents(seed);
+    } catch {
+      // Ignore seed write error on read path
+    }
+    return seed;
+  }
+
+  const local = await readLocalDbEvents();
+  if (local) return local;
 
   await writeDbEvents(DEFAULT_EVENTS);
   return DEFAULT_EVENTS;
@@ -162,17 +112,19 @@ export async function writeDbEvents(events: CafeEvent[]): Promise<void> {
   };
   const serialized = JSON.stringify(payload, null, 2);
 
-  if (isGitHubMode()) {
-    await githubPutFile(
-      "Db_data.json",
-      Buffer.from(serialized, "utf8").toString("base64"),
-      "chore(crm): update Db_data.json events"
-    );
+  if (isBlobMode()) {
+    await put(BLOB_DB_PATH, serialized, {
+      access: getBlobAccess(),
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 60,
+    });
     // Best-effort local sync (ignored on read-only serverless filesystems like Vercel)
     try {
       await fs.writeFile(DB_FILE_PATH, serialized, "utf8");
     } catch {
-      // Serverless read-only FS — GitHub is the source of truth
+      // Serverless read-only FS — Vercel Blob is the source of truth
     }
     return;
   }
@@ -245,11 +197,23 @@ export function extractUploadedFilename(imageUrl?: string): string | null {
 }
 
 /**
- * Deletes an uploaded event image safely (both locally and on GitHub if enabled).
+ * Deletes an uploaded event image safely (from Vercel Blob and/or local disk).
  */
 export async function deleteUploadedEventImage(
   imageUrl?: string
 ): Promise<boolean> {
+  if (!imageUrl) return false;
+
+  // Delete public Vercel Blob URL directly
+  if (isBlobMode() && isVercelBlobUrl(imageUrl)) {
+    try {
+      await del(imageUrl);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   const filename = extractUploadedFilename(imageUrl);
   if (!filename) return false;
 
@@ -260,15 +224,17 @@ export async function deleteUploadedEventImage(
     await fs.unlink(fullPath);
     deleted = true;
   } catch {
-    // File already removed
+    // File already removed or not stored locally
   }
 
-  if (isGitHubMode()) {
-    await githubDeleteFile(
-      `uploads/events/${filename}`,
-      `chore(crm): delete replaced event image ${filename}`
-    );
-    deleted = true;
+  // Delete private Vercel Blob image if stored under proxy pathname
+  if (isBlobMode()) {
+    try {
+      await del(`${BLOB_IMAGES_PREFIX}/${filename}`);
+      deleted = true;
+    } catch {
+      // Not present in Blob
+    }
   }
 
   return deleted;
@@ -288,7 +254,7 @@ export async function replaceEventImage(
   const detected = detectValidatedImageFormat(buffer);
   if (!detected) {
     throw new Error(
-      "Only valid JPEG, PNG, or WebP images up to 5 MB are allowed."
+      "Only valid JPEG, PNG, or WebP images up to 4 MB are allowed."
     );
   }
 
@@ -298,22 +264,24 @@ export async function replaceEventImage(
   // Step 2: Persist the new validated image
   const filename = `event-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${detected.ext}`;
 
-  if (isGitHubMode()) {
-    await githubPutFile(
-      `uploads/events/${filename}`,
-      buffer.toString("base64"),
-      `feat(crm): upload event poster ${filename}`
-    );
-    try {
-      await fs.mkdir(UPLOADS_DIR, { recursive: true });
-      await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
-    } catch {
-      // Serverless read-only FS — GitHub is the source of truth
-    }
-  } else {
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
-    await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
+  if (isBlobMode()) {
+    const access = getBlobAccess();
+    const blob = await put(`${BLOB_IMAGES_PREFIX}/${filename}`, buffer, {
+      access,
+      contentType: detected.mime,
+      addRandomSuffix: access === "public",
+      allowOverwrite: access === "private",
+    });
+
+    return {
+      imageUrl: access === "public" ? blob.url : `/api/uploads/${filename}`,
+      deletedPrevious,
+      filename,
+    };
   }
+
+  await fs.mkdir(UPLOADS_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
 
   return {
     imageUrl: `/api/uploads/${filename}`,
@@ -328,20 +296,23 @@ export async function readUploadedEventImage(
   if (!SAFE_FILENAME_RE.test(filename) || filename.includes("..")) {
     return null;
   }
+
   const fullPath = path.join(UPLOADS_DIR, filename);
   try {
     const buffer = await fs.readFile(fullPath);
     const detected = detectValidatedImageFormat(buffer);
     if (detected) return { buffer, mime: detected.mime };
   } catch {
-    // Fall back to GitHub repo content when running on serverless hosts
+    // Fall back to Vercel Blob when running on serverless hosts
   }
 
-  if (isGitHubMode()) {
+  if (isBlobMode()) {
     try {
-      const gh = await githubFetchContent(`uploads/events/${filename}`);
-      if (gh?.content) {
-        const buffer = Buffer.from(gh.content.replace(/\n/g, ""), "base64");
+      const res = await get(`${BLOB_IMAGES_PREFIX}/${filename}`, {
+        access: getBlobAccess(),
+      });
+      if (res && res.statusCode === 200 && res.stream) {
+        const buffer = Buffer.from(await new Response(res.stream).arrayBuffer());
         const detected = detectValidatedImageFormat(buffer);
         if (detected) return { buffer, mime: detected.mime };
       }

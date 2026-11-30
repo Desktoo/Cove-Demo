@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Check,
   Eye,
+  EyeOff,
   Handshake,
   ImagePlus,
   LogOut,
@@ -37,6 +38,7 @@ export function EventsCrmStudio() {
   const [authenticated, setAuthenticated] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -97,6 +99,7 @@ export function EventsCrmStudio() {
       }
       setAuthenticated(true);
       setPassword("");
+      setShowPassword(false);
     } catch {
       setAuthError("Unable to sign in right now.");
     } finally {
@@ -214,16 +217,32 @@ export function EventsCrmStudio() {
               className="h-11 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-sage focus:outline-none"
             />
 
-            <input
-              required
-              autoComplete="current-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              aria-label="Password"
-              className="h-11 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-sage focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                required
+                autoComplete="current-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                aria-label="Password"
+                className="h-11 w-full rounded-2xl border border-line bg-bg pl-4 pr-11 text-sm text-ink focus:border-sage focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface hover:text-ink cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
 
             {authError && (
               <p className="rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
@@ -373,7 +392,10 @@ export function EventsCrmStudio() {
                     fill
                     sizes="40px"
                     className="object-cover"
-                    unoptimized={image.startsWith("/api/uploads/")}
+                    unoptimized={
+                      image.startsWith("http") ||
+                      image.startsWith("/api/uploads/")
+                    }
                   />
                 </div>
                 <span className="text-xs font-semibold text-ink">
@@ -503,7 +525,10 @@ export function EventsCrmStudio() {
                     fill
                     sizes="56px"
                     className="object-cover"
-                    unoptimized={evt.image.startsWith("/api/uploads/")}
+                    unoptimized={
+                      evt.image.startsWith("http") ||
+                      evt.image.startsWith("/api/uploads/")
+                    }
                   />
                 </div>
 

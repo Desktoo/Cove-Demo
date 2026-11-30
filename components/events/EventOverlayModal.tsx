@@ -73,62 +73,65 @@ export function EventOverlayModal() {
             transition={COVE_SPRING}
             className="relative z-10 flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border border-line bg-bg shadow-2xl shadow-black/50 sm:max-w-lg"
           >
-            {/* Cover Photo */}
-            <div className="relative aspect-[16/9.5] w-full shrink-0 overflow-hidden bg-surface">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentEvent.id}
-                  initial={{ opacity: 0.3, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.3 }}
-                  transition={{ duration: 0.35 }}
-                  className="relative h-full w-full"
-                >
-                  <Image
-                    src={currentEvent.image}
-                    alt={currentEvent.title}
-                    fill
-                    sizes="(max-width: 640px) 92vw, 512px"
-                    className="object-cover"
-                    unoptimized={
-                      currentEvent.image.startsWith("http") ||
-                      currentEvent.image.startsWith("/api/uploads/")
-                    }
-                  />
-                </motion.div>
-              </AnimatePresence>
+            {/* Always-reachable close button pinned to card corner */}
+            <button
+              type="button"
+              onClick={closeEventOverlay}
+              aria-label="Close event details"
+              className="absolute right-3.5 top-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#b6e0cb]/25 bg-[#071710]/65 text-[#eef5f0] backdrop-blur-md transition-colors hover:bg-[#0c261b]/85 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/90 via-[#0c261b]/32 to-[#071710]/35" />
-
-              <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
-                <Badge tone="dark">{currentEvent.dateLabel}</Badge>
-                <Badge tone="dark">{currentEvent.entry}</Badge>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeEventOverlay}
-                aria-label="Close event details"
-                className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#b6e0cb]/25 bg-[#071710]/65 text-[#eef5f0] backdrop-blur-md transition-colors hover:bg-[#0c261b]/85 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <div className="absolute inset-x-4 bottom-3.5 text-[#eef5f0] sm:inset-x-5 sm:bottom-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8c882]">
-                  Hosted at The Cove · Alwar
-                </p>
-                <h3 className="mt-1 font-serif text-3xl leading-tight sm:text-4xl">
-                  {currentEvent.title}
-                </h3>
-              </div>
-            </div>
-
-            {/* Body */}
+            {/* Single unified scroll container so cover image + event info scroll together */}
             <div
               data-lenis-prevent
-              className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6"
+              className="flex-1 overflow-y-auto overscroll-contain"
             >
+              {/* Cover Photo */}
+              <div className="relative aspect-[16/9.5] w-full overflow-hidden bg-surface">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentEvent.id}
+                    initial={{ opacity: 0.3, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0.3 }}
+                    transition={{ duration: 0.35 }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={currentEvent.image}
+                      alt={currentEvent.title}
+                      fill
+                      sizes="(max-width: 640px) 92vw, 512px"
+                      className="object-cover"
+                      unoptimized={
+                        currentEvent.image.startsWith("http") ||
+                        currentEvent.image.startsWith("/api/uploads/")
+                      }
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071710]/90 via-[#0c261b]/32 to-[#071710]/35" />
+
+                <div className="absolute left-3.5 top-3.5 right-14 flex flex-wrap items-center gap-1.5">
+                  <Badge tone="dark">{currentEvent.dateLabel}</Badge>
+                  <Badge tone="dark">{currentEvent.entry}</Badge>
+                </div>
+
+                <div className="absolute inset-x-4 bottom-3.5 text-[#eef5f0] sm:inset-x-5 sm:bottom-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8c882]">
+                    Hosted at The Cove · Alwar
+                  </p>
+                  <h3 className="mt-1 font-serif text-3xl leading-tight sm:text-4xl">
+                    {currentEvent.title}
+                  </h3>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="space-y-4 p-4 sm:p-6">
               {/* Switcher pills when multiple events exist */}
               {events.length > 1 && (
                 <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
@@ -227,17 +230,18 @@ export function EventOverlayModal() {
                 </div>
               )}
 
-              {/* Primary RSVP */}
-              <a
-                href={rsvpHref}
-                target="_blank"
-                rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3.5 text-sm font-semibold text-sage-ink shadow-md shadow-sage/20 transition-opacity hover:opacity-95"
-              >
-                <Send className="h-4 w-4" />
-                <span>Reserve Spot via WhatsApp</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+                {/* Primary RSVP */}
+                <a
+                  href={rsvpHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-sage py-3.5 text-sm font-semibold text-sage-ink shadow-md shadow-sage/20 transition-opacity hover:opacity-95"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Reserve Spot via WhatsApp</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
             </div>
           </motion.div>
         </div>
